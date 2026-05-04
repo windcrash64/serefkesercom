@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: serefkesercom-backend
+    runtime: node
+    plan: starter
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: HOST, value: 0.0.0.0 }
+      - { key: RENDER_TMP_DIR, value: /tmp/ai-studio-tmp }
+      - { key: RENDER_OUTPUT_DIR, value: /tmp/ai-studio-renders }
+      - { key: OPENAI_TEXT_MODEL, value: gpt-4o-mini }
+      - { key: ELEVENLABS_VOICE_ID, value: EXAVITQu4vr4xnSDxMaL }
+      - { key: ELEVENLABS_MODEL_ID, value: eleven_multilingual_v2 }
+      - { key: YOUTUBE_UPLOAD_DEFAULT_CATEGORY, value: "22" }
+      - { key: YOUTUBE_UPLOAD_DEFAULT_PRIVACY, value: private }
+      - { key: CORS_ORIGIN, value: "https://serefkeser.com,https://www.serefkeser.com" }
+      - { key: OPENAI_API_KEY, sync: false }
+      - { key: STABILITY_API_KEY, sync: false }
+      - { key: ELEVENLABS_API_KEY, sync: false }
