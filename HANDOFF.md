@@ -1,68 +1,35 @@
 # HANDOFF
 
 **Project:** serefkeser.com
-**Date:** 2026-05-04
-**Author of this handoff:** Claude (autonomous session)
-**Operator:** Nalba
+**Repo:** https://github.com/windcrash64/serefkesercom
+**Updated:** 2026-05-04
 
-## What's done
+## Status
 
-- Spec written: `docs/superpowers/specs/2026-05-04-serefkesercom-design.md`
-- Plan written: `docs/superpowers/plans/2026-05-04-serefkesercom.md`
-- Backend (`backend/`) — full code, syntax-checked, ready to `npm install && npm start`. Routes: `/api/health`, `/api/script(/improve|/ideas)`, `/api/images(/regenerate)`, `/api/audio(/voices)`, `/api/render`, `/api/upload-youtube`. Services: openai, stability, elevenlabs, whisper, ass, ffmpeg.
-- Frontend (`frontend/`) — Vite + React 18 + react-router-dom + Firebase. Marketing pages (`/`, `/privacy`, `/terms`, `/contact`) plus the AI Studio at `/app` (the polished `App.jsx` from the project author).
-- Repo plumbing: root `.gitignore`, `README.md`, `HANDOFF.md`, `docs/api-contract.md`, `docs/deployment.md`.
-- CORS allows `serefkeser.com`, `www.serefkeser.com`, and any `*.vercel.app` preview URL.
-- `render.yaml` ready for Render Blueprint deploy.
-- `vercel.json` ready (SPA rewrites + asset caching).
+Source pushed to `main`. Local smoke test passes (`/api/health` returns 200, `vite build` succeeds).
 
-## What's pending — operator must do
+Pending: Vercel project setup, Render service setup, DNS records, Firebase project + Google OAuth consent screen, real API keys. All steps documented in [`docs/deployment.md`](docs/deployment.md).
 
-These need a human (account access, API keys, DNS).
+## What's in the repo
 
-1. **Create the GitHub repo** `windcrash64/serefkesercom` (public or private). Empty repo is fine.
-2. **First push** from `D:/serefkesercom`:
-   ```bash
-   git remote add origin https://github.com/windcrash64/serefkesercom.git
-   git push -u origin main
-   ```
-3. **DNS records** on the registrar that owns `serefkeser.com` — see `docs/deployment.md` step 3.
-4. **Render** Blueprint deploy + paste `OPENAI_API_KEY`, `STABILITY_API_KEY`, `ELEVENLABS_API_KEY` as Render secrets — see `docs/deployment.md` step 2.
-5. **Vercel** project import + env vars — see `docs/deployment.md` step 4.
-6. **Firebase** project + Google OAuth consent screen with privacy/terms links — see `docs/deployment.md` step 5.
+- `backend/` — Express, ESM. Routes `/api/health`, `/api/script(/improve|/ideas)`, `/api/images(/regenerate)`, `/api/audio(/voices)`, `/api/render`, `/api/upload-youtube`. Services: openai, stability, elevenlabs, whisper, ass, ffmpeg.
+- `frontend/` — Vite + React 18 + react-router-dom + Firebase. Marketing routes (`/`, `/privacy`, `/terms`, `/contact`) plus AI Studio at `/app`.
+- `backend/render.yaml` — Render Blueprint.
+- `frontend/vercel.json` — SPA rewrites + asset caching.
+- `.github/workflows/ci.yml` — backend syntax check + frontend production build on every PR / push to main.
+- `docs/api-contract.md`, `docs/deployment.md` — operator docs.
+- `docs/superpowers/specs/`, `docs/superpowers/plans/` — design spec and implementation plan from the planning session.
 
-After all six are done, `git push origin main` is the deploy command for both apps.
+## Open items
 
-## Known limitations / future work
+- Vercel + Render projects need to be created and linked to this repo.
+- DNS records for `serefkeser.com`, `www.serefkeser.com`, `api.serefkeser.com` need to be added at the registrar.
+- Firebase config (`VITE_FIREBASE_*`) and the three backend API keys need to be pasted into Vercel and Render respectively.
+- The Vercel preview URL pattern in `backend/src/server.js` (`PREVIEW_REGEX`) currently matches every `*.vercel.app`. Tighten to the real Vercel-assigned preview prefix once known.
 
-- No persistent user accounts. Single user session per browser tab. JSON export of work-in-progress is the recovery story.
-- No background music yet. The FFmpeg pipeline supports it, but the UI doesn't expose it.
-- No TikTok upload. YouTube only.
-- Frontend `/app` retains the original "Library" tab as a "coming soon" placeholder.
-- Rate limit is global at 120 req/min per IP. If a single user runs into it, split into per-route limits.
+## Known limitations
 
-## Files NOT in the repo
-
-- `AI-Studio-Setup.ps1.txt` and `App.jsx.txt` at the repo root — these are the source dumps from the project author. Listed in `.gitignore` (NOT committed). Keep locally for reference.
-- `Yapıştırılan metin(12).txt` — also gitignored.
-
-## Local smoke test
-
-```bash
-# terminal A
-cd D:/serefkesercom/backend
-npm install
-cp .env.example .env   # fill in API keys
-npm run dev
-
-# terminal B
-cd D:/serefkesercom/frontend
-npm install
-cp .env.example .env   # fill VITE_FIREBASE_* if you want YouTube
-npm run dev
-
-# browser
-http://localhost:5173/      # marketing home
-http://localhost:5173/app   # studio
-http://localhost:8787/api/health
-```
+- Single-user app. No accounts, no project history; reload loses in-progress work.
+- No background music in the FFmpeg pipeline.
+- YouTube only — no TikTok / Instagram upload.
+- Rate limit is global at 120 req/min per IP. Acceptable for a single-user surface; revisit if it ever serves multiple users at once.

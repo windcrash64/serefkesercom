@@ -1,5 +1,7 @@
 # serefkeser.com Implementation Plan
 
+> **Historical note (2026-05-04):** This plan originally targeted Next.js 15 + Zustand. During execution, I discovered the project author had already shipped a complete Vite + React 18 + Firebase implementation in the uploaded `AI-Studio-Setup.ps1` installer + `App.jsx`. The actual repo uses that design with marketing pages layered on top via `react-router-dom`. The Next.js task list below is preserved as the original plan, not the as-built. The as-built is what is in the repo; see `README.md` and `docs/api-contract.md` for the live shape.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship `serefkeser.com` — a Next.js frontend on Vercel (marketing pages + AI Studio app UI) and an Express backend on Render that drives an AI script→image→voice→render→YouTube pipeline. Auto-deploy from `git push origin main`.

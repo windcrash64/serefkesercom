@@ -5,6 +5,8 @@
 **Repo:** `windcrash64/serefkesercom` → `D:\serefkesercom\`
 **Mode:** Autonomous execution approved by Nalba on 2026-05-04.
 
+> **Historical note:** §1 below says "Next.js 15." During execution we adopted the Vite + React 18 + Firebase implementation the project author had already shipped in `AI-Studio-Setup.ps1`. Marketing pages were layered on top via `react-router-dom` instead of file-based routing. Domain plan, deploy targets, and API contract are unchanged. The as-built is what's in the repo; this spec stays as the original planning artifact.
+
 ---
 
 ## 1. What this is

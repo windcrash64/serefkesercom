@@ -1,23 +1,14 @@
 # Deployment Guide
 
-One-time setup to take this repo from `git push` to a working `serefkeser.com`.
+One-time setup to take this repo to a live `serefkeser.com`.
 
 ## 0. Prerequisites
 
-- Domain `serefkeser.com` registered, you control DNS.
+- Domain `serefkeser.com` registered, with access to its DNS records.
 - API keys: OpenAI, Stability AI, ElevenLabs.
 - Firebase project (for YouTube OAuth).
-- GitHub repo `windcrash64/serefkesercom`.
 
-## 1. Push the repo
-
-```bash
-cd D:/serefkesercom
-git remote add origin https://github.com/windcrash64/serefkesercom.git
-git push -u origin main
-```
-
-## 2. Backend on Render
+## 1. Backend on Render
 
 1. Sign in at <https://render.com> with GitHub.
 2. **New → Blueprint** → connect `windcrash64/serefkesercom`. Render reads `backend/render.yaml`.
@@ -28,19 +19,19 @@ git push -u origin main
 4. Trigger a redeploy after pasting secrets. Health check `/api/health` should turn green.
 5. **Settings → Custom Domains** → add `api.serefkeser.com`. Render gives you a CNAME target.
 
-## 3. DNS at the registrar
+## 2. DNS at the registrar
 
 Add three records on `serefkeser.com`:
 
-| Type | Name | Value |
-|---|---|---|
-| A | `@` | `76.76.21.21` (Vercel) |
-| CNAME | `www` | `cname.vercel-dns.com` |
-| CNAME | `api` | (the value Render shows in step 2.5) |
+| Type  | Name | Value                                  |
+|-------|------|----------------------------------------|
+| A     | `@`  | `76.76.21.21` (Vercel)                 |
+| CNAME | `www`| `cname.vercel-dns.com`                 |
+| CNAME | `api`| (the value Render shows in step 1.5)   |
 
 Wait 5–60 min for propagation.
 
-## 4. Frontend on Vercel
+## 3. Frontend on Vercel
 
 1. Sign in at <https://vercel.com> with GitHub.
 2. **Add New → Project** → import `windcrash64/serefkesercom`.
@@ -58,13 +49,13 @@ Wait 5–60 min for propagation.
 5. **Deploy**.
 6. **Settings → Domains** → add `serefkeser.com` and `www.serefkeser.com`.
 
-## 5. Firebase + Google OAuth
+## 4. Firebase + Google OAuth
 
 1. <https://console.firebase.google.com> → create or pick a project.
 2. **Authentication → Sign-in method** → enable **Anonymous** and **Google**.
-3. **Authentication → Settings → Authorized domains** → add `serefkeser.com` and any preview domains you'll use (`*.vercel.app` is allowed by default).
-4. **Project settings → Your apps → Web** → register an app, copy the config into the Vercel env vars from step 4.4.
-5. Google Cloud Console (the project Firebase is linked to) → **APIs & Services → Library** → enable **YouTube Data API v3**.
+3. **Authentication → Settings → Authorized domains** → add `serefkeser.com`. (`*.vercel.app` is allowed by default.)
+4. **Project settings → Your apps → Web** → register an app, copy the config into the Vercel env vars from step 3.4.
+5. In Google Cloud Console (the project Firebase is linked to) → **APIs & Services → Library** → enable **YouTube Data API v3**.
 6. **APIs & Services → OAuth consent screen** → set:
    - App name: `serefkeser.com`
    - User support email + developer contact: `nalbants2001@gmail.com`
@@ -75,23 +66,20 @@ Wait 5–60 min for propagation.
    - Scopes: add `.../auth/youtube.upload`
 7. Submit for verification when ready (takes a few weeks; until then the consent screen says "unverified" but works for the developer's account).
 
-## 6. Verification
+## 5. Verification
 
 ```bash
 curl https://api.serefkeser.com/api/health      # → {"ok":true,...}
-open https://serefkeser.com                     # → marketing homepage
-open https://serefkeser.com/privacy             # → privacy page
-open https://serefkeser.com/app                 # → AI Studio
+# then open in a browser:
+# https://serefkeser.com         — marketing homepage
+# https://serefkeser.com/privacy — privacy page
+# https://serefkeser.com/app     — AI Studio
 ```
 
-In Studio, end-to-end requires real API keys + Firebase + a connected Google account.
+End-to-end Studio runs require the three backend API keys + Firebase + a connected Google account on the consent screen's allowlist.
 
-## 7. Rotating secrets
+## 6. Rotating secrets
 
 - Render: **Settings → Environment** → edit and save. Render restarts the service.
 - Vercel: **Settings → Environment Variables** → edit. Trigger a redeploy.
-- Never commit `.env` files. The repo's `.gitignore` already blocks them.
-
-## 8. Future: removing Render dependency
-
-If Render becomes a problem (cold starts, pricing), rebuild the backend on Railway or Fly.io. Only the `api.serefkeser.com` CNAME has to change. The frontend is unaffected because it only talks to `api.serefkeser.com`, not `*.onrender.com`.
+- Never commit `.env` files. The repo's `.gitignore` blocks them.
